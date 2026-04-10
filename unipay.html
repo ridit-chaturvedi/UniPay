@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>UniPay — Global University Tuition</title>
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f5f4;
+    --color-background-tertiary: #eeede8;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #6b6b67;
+    --color-text-tertiary: #a0a09b;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.22);
+    --color-border-primary: rgba(0,0,0,0.35);
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1c1c1a;
+      --color-background-secondary: #252523;
+      --color-background-tertiary: #2e2e2b;
+      --color-text-primary: #f0efe8;
+      --color-text-secondary: #a0a09b;
+      --color-text-tertiary: #6b6b67;
+      --color-border-tertiary: rgba(255,255,255,0.1);
+      --color-border-secondary: rgba(255,255,255,0.18);
+      --color-border-primary: rgba(255,255,255,0.28);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); background: var(--color-background-tertiary); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 20px 0 40px; }
+  .app{max-width:480px;width:100%;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;min-height:640px;display:flex;flex-direction:column}
+  .topbar{border-bottom:0.5px solid var(--color-border-tertiary);padding:11px 14px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .tb-title{font-size:15px;font-weight:500;color:var(--color-text-primary);flex:1}
+  .tb-badge{background:#E6F1FB;color:#0C447C;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+  .back-btn{background:none;border:none;color:#185FA5;cursor:pointer;font-size:12px;padding:0;display:none;align-items:center;gap:3px;flex-shrink:0}
+  .curr-btn{background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:4px 9px;font-size:12px;font-weight:500;cursor:pointer;color:var(--color-text-primary);white-space:nowrap;flex-shrink:0}
+  .screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+  .screen.active{display:flex}
+  .curr-modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center}
+  .curr-modal-bg.open{display:flex}
+  .curr-modal{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);width:300px;max-height:80vh;overflow-y:auto}
+  .curr-modal-title{padding:12px 14px;font-size:13px;font-weight:500;color:var(--color-text-primary);border-bottom:0.5px solid var(--color-border-tertiary);position:sticky;top:0;background:var(--color-background-primary)}
+  .curr-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--color-border-tertiary)}
+  .curr-opt{padding:10px 11px;background:var(--color-background-primary);cursor:pointer;font-size:12px;color:var(--color-text-primary);transition:background .1s}
+  .curr-opt:hover{background:var(--color-background-secondary)}
+  .curr-opt.active{background:#E6F1FB;color:#185FA5;font-weight:500}
+  .curr-opt .cs{font-size:14px;font-weight:500;display:block;margin-bottom:1px}
+  .curr-opt .cn{font-size:10px;color:var(--color-text-secondary)}
+  .curr-opt.active .cn{color:#185FA5}
+  .search-area{padding:10px 14px 0;flex-shrink:0}
+  .search-box{width:100%;padding:8px 11px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);outline:none}
+  .chips-wrap{overflow-x:auto;display:flex;gap:6px;padding:8px 14px 0;flex-shrink:0;scrollbar-width:none}
+  .chips-wrap::-webkit-scrollbar{display:none}
+  .chip{flex-shrink:0;padding:4px 10px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);white-space:nowrap;transition:all .15s}
+  .chip.active{background:#E6F1FB;color:#185FA5;border-color:#378ADD;font-weight:500}
+  .filter-row{display:flex;gap:7px;padding:8px 14px 10px;flex-shrink:0}
+  .filter-row select{flex:1;padding:6px 7px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:11px;background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer;outline:none;min-width:0}
+  .course-tags{overflow-x:auto;display:flex;gap:5px;padding:7px 14px;border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0;scrollbar-width:none}
+  .course-tags::-webkit-scrollbar{display:none}
+  .ctag{flex-shrink:0;padding:3px 9px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:10px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);white-space:nowrap}
+  .ctag.active{background:#EEEDFE;color:#3C3489;border-color:#7F77DD;font-weight:500}
+  .results-bar{padding:5px 14px 7px;font-size:11px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+  .uni-list{flex:1;overflow-y:auto}
+  .uni-card{padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .1s}
+  .uni-card:hover{background:var(--color-background-secondary)}
+  .uni-av{width:36px;height:36px;border-radius:50%;background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#185FA5;flex-shrink:0}
+  .uni-av.ie{background:#EAF3DE;color:#3B6D11}
+  .uni-info{flex:1;min-width:0}
+  .uni-name{font-size:13px;font-weight:500;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .uni-sub{font-size:10px;color:var(--color-text-secondary);margin-top:1px}
+  .uni-courses{font-size:10px;color:#534AB7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arr{color:var(--color-text-tertiary);font-size:14px}
+  .empty-msg{padding:36px 14px;text-align:center;color:var(--color-text-secondary);font-size:13px;line-height:1.8}
+  .loader{padding:36px 14px;text-align:center}
+  .spin{width:24px;height:24px;border:2px solid var(--color-border-tertiary);border-top-color:#185FA5;border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 10px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .load-sub{font-size:12px;color:var(--color-text-secondary)}
+  .more-btn-wrap{padding:12px;text-align:center}
+  .more-btn{padding:7px 20px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:12px;cursor:pointer}
+  .det-scroll{flex:1;overflow-y:auto}
+  .det-head{padding:16px 14px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;gap:12px}
+  .det-av{width:50px;height:50px;border-radius:var(--border-radius-md);background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:#185FA5;flex-shrink:0}
+  .det-av.ie{background:#EAF3DE;color:#3B6D11}
+  .det-name{font-size:15px;font-weight:500;color:var(--color-text-primary);line-height:1.3}
+  .det-loc{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+  .det-ctry{font-size:11px;color:#185FA5;margin-top:2px;font-weight:500}
+  .sec{padding:12px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .sec-title{font-size:10px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px;font-weight:500}
+  .fee-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12px}
+  .fee-row span:first-child{color:var(--color-text-secondary)}
+  .fee-row span:last-child{font-weight:500;color:var(--color-text-primary)}
+  .fee-total{display:flex;justify-content:space-between;font-size:13px;border-top:0.5px solid var(--color-border-tertiary);padding-top:9px;margin-top:3px}
+  .fee-total span:last-child{color:#185FA5;font-weight:500}
+  .curr-note{font-size:10px;color:var(--color-text-tertiary);margin-top:5px}
+  .courses-grid{display:flex;flex-wrap:wrap;gap:5px}
+  .course-pill{padding:3px 9px;background:#EEEDFE;color:#3C3489;border-radius:20px;font-size:10px;font-weight:500}
+  .web-link{display:block;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:11px;color:#185FA5;text-decoration:none;word-break:break-all}
+  .pay-btn{display:block;margin:12px 14px;padding:12px;background:#185FA5;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;width:calc(100% - 28px);text-align:center}
+  .pay-btn:hover{opacity:.87}
+  .pay-scroll{flex:1;overflow-y:auto;padding:14px}
+  .amt-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px;text-align:center;margin-bottom:16px}
+  .amt-big{font-size:26px;font-weight:500;color:var(--color-text-primary)}
+  .amt-orig{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+  .amt-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+  .fg{margin-bottom:13px}
+  .fl{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;display:block}
+  .fi{width:100%;padding:9px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);outline:none}
+  .fi:focus{border-color:#378ADD}
+  .vrow{display:flex;gap:7px}
+  .vrow .fi{flex:1}
+  .vbtn{padding:9px 12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:11px;cursor:pointer;color:var(--color-text-primary);white-space:nowrap}
+  .vok{display:inline-flex;align-items:center;gap:4px;background:#EAF3DE;color:#3B6D11;font-size:10px;padding:3px 8px;border-radius:20px;margin-top:4px}
+  .ptypes{display:flex;gap:6px;margin-bottom:12px}
+  .pt{flex:1;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);text-align:center;cursor:pointer;font-size:11px;color:var(--color-text-secondary)}
+  .pt.active{border-color:#378ADD;color:#185FA5;background:#E6F1FB}
+  .crow{display:flex;gap:7px}
+  .crow .fi{flex:1}
+  .conf-btn{width:100%;padding:12px;background:#185FA5;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;margin-top:4px;margin-bottom:18px}
+  .conf-btn:hover{opacity:.87}
+  .suc-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;gap:11px;text-align:center}
+  .suc-icon{width:56px;height:56px;border-radius:50%;background:#EAF3DE;display:flex;align-items:center;justify-content:center;font-size:22px;color:#3B6D11}
+  .suc-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+  .suc-sub{font-size:12px;color:var(--color-text-secondary);line-height:1.7;max-width:260px}
+  .txn-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;width:100%;text-align:left}
+  .tr{display:flex;justify-content:space-between;font-size:11px;padding:3px 0}
+  .tr span:first-child{color:var(--color-text-secondary)}
+  .tr span:last-child{font-weight:500;color:var(--color-text-primary)}
+  .home-btn{width:100%;padding:11px;background:#185FA5;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="topbar">
+    <span class="tb-title" id="tb-title">UniPay</span>
+    <span class="tb-badge" id="tb-badge">Global Universities</span>
+    <button class="curr-btn" id="curr-btn" onclick="toggleCurr()">$ USD</button>
+    <button class="back-btn" id="back-btn">&#8592; Back</button>
+  </div>
+  <div class="curr-modal-bg" id="curr-bg" onclick="closeCurr(event)">
+    <div class="curr-modal">
+      <div class="curr-modal-title">Select display currency</div>
+      <div class="curr-grid" id="curr-grid"></div>
+    </div>
+  </div>
+  <div class="screen active" id="screen-list">
+    <div class="search-area"><input class="search-box" id="search-input" placeholder="Search universities or courses..."/></div>
+    <div class="chips-wrap" id="chips-wrap">
+      <span class="chip active" data-c="">All</span>
+      <span class="chip" data-c="Ireland">Ireland</span>
+      <span class="chip" data-c="United Arab Emirates">UAE</span>
+      <span class="chip" data-c="United States">USA</span>
+      <span class="chip" data-c="United Kingdom">UK</span>
+      <span class="chip" data-c="Canada">Canada</span>
+      <span class="chip" data-c="Australia">Australia</span>
+      <span class="chip" data-c="India">India</span>
+      <span class="chip" data-c="Germany">Germany</span>
+      <span class="chip" data-c="France">France</span>
+      <span class="chip" data-c="Japan">Japan</span>
+      <span class="chip" data-c="China">China</span>
+      <span class="chip" data-c="Singapore">Singapore</span>
+      <span class="chip" data-c="South Korea">S. Korea</span>
+      <span class="chip" data-c="Brazil">Brazil</span>
+      <span class="chip" data-c="Netherlands">Netherlands</span>
+      <span class="chip" data-c="Sweden">Sweden</span>
+      <span class="chip" data-c="Spain">Spain</span>
+      <span class="chip" data-c="Italy">Italy</span>
+      <span class="chip" data-c="Switzerland">Switzerland</span>
+      <span class="chip" data-c="Pakistan">Pakistan</span>
+      <span class="chip" data-c="Nigeria">Nigeria</span>
+      <span class="chip" data-c="South Africa">S. Africa</span>
+      <span class="chip" data-c="New Zealand">NZ</span>
+      <span class="chip" data-c="Malaysia">Malaysia</span>
+      <span class="chip" data-c="Turkey">Turkey</span>
+    </div>
+    <div class="filter-row">
+      <select id="region-sel"><option value="">All regions</option></select>
+      <select id="type-sel"><option value="">All types</option><option value="Public">Public</option><option value="Private">Private</option></select>
+    </div>
+    <div class="course-tags" id="course-tags"></div>
+    <div class="results-bar" id="results-bar">Loading...</div>
+    <div class="uni-list" id="uni-list"><div class="loader"><div class="spin"></div><div class="load-sub">Fetching global database...</div></div></div>
+  </div>
+  <div class="screen" id="screen-detail"><div class="det-scroll" id="det-content"></div></div>
+  <div class="screen" id="screen-pay"><div class="pay-scroll" id="pay-content"></div></div>
+  <div class="screen" id="screen-success"><div class="suc-wrap" id="suc-content"></div></div>
+</div>
+<script>
+const CURRENCIES=[{code:"USD",sym:"$",name:"US Dollar",r:1},{code:"AED",sym:"AED",name:"UAE Dirham",r:3.67},{code:"EUR",sym:"€",name:"Euro",r:0.92},{code:"GBP",sym:"£",name:"Brit. Pound",r:0.79},{code:"INR",sym:"₹",name:"Indian Rupee",r:83.5},{code:"AUD",sym:"A$",name:"Aus. Dollar",r:1.53},{code:"CAD",sym:"C$",name:"Can. Dollar",r:1.36},{code:"JPY",sym:"¥",name:"Japanese Yen",r:149},{code:"CNY",sym:"¥",name:"Chinese Yuan",r:7.24},{code:"SGD",sym:"S$",name:"Singapore $",r:1.34},{code:"KRW",sym:"₩",name:"Korean Won",r:1325},{code:"BRL",sym:"R$",name:"Brazilian Real",r:4.97},{code:"CHF",sym:"Fr",name:"Swiss Franc",r:0.9},{code:"SEK",sym:"kr",name:"Swedish Krona",r:10.4},{code:"SAR",sym:"SAR",name:"Saudi Riyal",r:3.75},{code:"QAR",sym:"QAR",name:"Qatari Riyal",r:3.64},{code:"MXN",sym:"MX$",name:"Mexican Peso",r:17.1},{code:"ZAR",sym:"R",name:"S.African Rand",r:18.6},{code:"PKR",sym:"Rs",name:"Pak. Rupee",r:278},{code:"NGN",sym:"₦",name:"Nigerian Naira",r:1580},{code:"NZD",sym:"NZ$",name:"NZ Dollar",r:1.63}];
+const BASE_USD={"Ireland":{t:15200,h:8700,l:3300},"United Arab Emirates":{t:22000,h:9000,l:1000},"United States":{t:35000,h:12000,l:500},"United Kingdom":{t:27800,h:10700,l:380},"Canada":{t:20600,h:7350,l:515},"Australia":{t:22200,h:7200,l:330},"India":{t:1800,h:600,l:96},"Germany":{t:163,h:4900,l:141},"France":{t:3260,h:6520,l:217},"Japan":{t:3590,h:1110,l:161},"China":{t:3450,h:1100,l:138},"Singapore":{t:12700,h:4100,l:186},"South Korea":{t:5280,h:1510,l:226},"Netherlands":{t:2500,h:6520,l:217},"Sweden":{t:13500,h:6250,l:481},"Switzerland":{t:1670,h:16700,l:667},"Brazil":{t:2410,h:1210,l:101},"Spain":{t:1630,h:7620,l:217},"Italy":{t:2170,h:7070,l:217},"Pakistan":{t:1440,h:720,l:72},"Nigeria":{t:950,h:760,l:63},"South Africa":{t:3200,h:2400,l:160},"New Zealand":{t:19500,h:8000,l:400},"Turkey":{t:800,h:2400,l:80},"Malaysia":{t:4500,h:3000,l:200},"default":{t:8000,h:4000,l:250}};
+const COURSE_CATS=[{id:"med",label:"Medicine & Health",kw:["medicine","health","medical","surgery","nursing","pharmacy","dental","physiotherapy","biomedical"]},{id:"eng",label:"Engineering",kw:["engineering","mechanical","electrical","civil","chemical","aerospace"]},{id:"cs",label:"Computer Science",kw:["computer","software","information","technology","data","artificial","cyber","computing"]},{id:"bus",label:"Business & MBA",kw:["business","management","finance","economics","accounting","commerce","mba","marketing"]},{id:"law",label:"Law",kw:["law","legal","jurisprudence"]},{id:"art",label:"Arts & Design",kw:["art","design","architecture","fashion","film","music","media","creative","fine"]},{id:"sci",label:"Sciences",kw:["science","physics","chemistry","biology","mathematics","statistics","environmental","geology"]},{id:"soc",label:"Social Sciences",kw:["psychology","sociology","political","history","philosophy","anthropology","geography","education"]},{id:"agr",label:"Agriculture",kw:["agriculture","farming","veterinary","food","nutrition","forestry"]}];
+const UNI_COURSES={"Ireland":{"RCSI University of Medicine and Health Sciences":["Medicine","Pharmacy","Physiotherapy","Dentistry","Nursing & Midwifery","Health Sciences","Biomedical Research"],"Trinity College Dublin":["Medicine","Law","Engineering","Computer Science","Business","Arts & Humanities","Science","Social Work"],"University College Dublin (UCD)":["Medicine","Engineering","Business","Architecture","Agriculture","Computer Science","Law","Social Sciences"],"Dublin City University (DCU)":["Engineering","Computer Science","Business","Media","Education","Law","Science","Biotechnology"],"Technological University Dublin (TU Dublin)":["Engineering","Computer Science","Business","Architecture","Art & Design","Tourism","Science"],"University College Cork (UCC)":["Medicine","Law","Engineering","Business","Science","Arts","Food Science","Environmental Science"],"University of Galway":["Medicine","Law","Engineering","Business","Science","Arts","Biomedical Science","Marine Science"],"University of Limerick (UL)":["Engineering","Business","Science","Education","Arts","Law","Health Sciences","Physical Education"],"Maynooth University":["Arts & Humanities","Science","Social Sciences","Engineering","Education","Business","Law"],"South East Technological University (SETU)":["Engineering","Business","Computing","Science","Art & Design","Health Sciences"],"Munster Technological University (MTU)":["Engineering","Business","Computing","Science","Art & Design","Tourism"],"Atlantic Technological University (ATU)":["Engineering","Business","Computing","Science","Art & Design","Marine Science"],"default":["Arts","Business","Science","Engineering","Computing"]},"United Arab Emirates":{"default":["Business","Engineering","Computer Science","Architecture","Medicine","Law","Arts & Design","Science","Education"]},"default":["Engineering","Computer Science","Business","Medicine","Law","Arts & Humanities","Science","Social Sciences","Architecture","Education"]};
+const IE_UNIS=[{name:"RCSI University of Medicine and Health Sciences",country:"Ireland","state-province":"Dublin",web_pages:["https://www.rcsi.com/dublin/"],_ie:true},{name:"Trinity College Dublin",country:"Ireland","state-province":"Dublin",web_pages:["https://www.tcd.ie"],_ie:true},{name:"University College Dublin (UCD)",country:"Ireland","state-province":"Dublin",web_pages:["https://www.ucd.ie"],_ie:true},{name:"Dublin City University (DCU)",country:"Ireland","state-province":"Dublin",web_pages:["https://www.dcu.ie"],_ie:true},{name:"Technological University Dublin (TU Dublin)",country:"Ireland","state-province":"Dublin",web_pages:["https://www.tudublin.ie"],_ie:true},{name:"National College of Ireland (NCI)",country:"Ireland","state-province":"Dublin",web_pages:["https://www.ncirl.ie"],_ie:true},{name:"Griffith College Dublin",country:"Ireland","state-province":"Dublin",web_pages:["https://www.griffith.ie"],_ie:true},{name:"Dublin Business School (DBS)",country:"Ireland","state-province":"Dublin",web_pages:["https://www.dbs.ie"],_ie:true},{name:"IADT — Institute of Art, Design & Technology",country:"Ireland","state-province":"Dublin",web_pages:["https://www.iadt.ie"],_ie:true},{name:"National College of Art and Design (NCAD)",country:"Ireland","state-province":"Dublin",web_pages:["https://www.ncad.ie"],_ie:true},{name:"Marino Institute of Education",country:"Ireland","state-province":"Dublin",web_pages:["https://www.mie.ie"],_ie:true},{name:"University College Cork (UCC)",country:"Ireland","state-province":"Cork",web_pages:["https://www.ucc.ie"],_ie:true},{name:"Munster Technological University (MTU)",country:"Ireland","state-province":"Cork",web_pages:["https://www.mtu.ie"],_ie:true},{name:"University of Galway",country:"Ireland","state-province":"Galway",web_pages:["https://www.universityofgalway.ie"],_ie:true},{name:"Atlantic Technological University (ATU)",country:"Ireland","state-province":"Galway",web_pages:["https://www.atu.ie"],_ie:true},{name:"University of Limerick (UL)",country:"Ireland","state-province":"Limerick",web_pages:["https://www.ul.ie"],_ie:true},{name:"Technological University of the Shannon (TUS)",country:"Ireland","state-province":"Limerick",web_pages:["https://www.tus.ie"],_ie:true},{name:"Mary Immaculate College (MIC)",country:"Ireland","state-province":"Limerick",web_pages:["https://www.mic.ul.ie"],_ie:true},{name:"Maynooth University",country:"Ireland","state-province":"Kildare",web_pages:["https://www.maynoothuniversity.ie"],_ie:true},{name:"St Patrick's College Maynooth",country:"Ireland","state-province":"Kildare",web_pages:["https://www.maynoothcollege.ie"],_ie:true},{name:"South East Technological University (SETU)",country:"Ireland","state-province":"Waterford",web_pages:["https://www.setu.ie"],_ie:true},{name:"Dundalk Institute of Technology (DKIT)",country:"Ireland","state-province":"Louth",web_pages:["https://www.dkit.ie"],_ie:true},{name:"ATU Donegal",country:"Ireland","state-province":"Donegal",web_pages:["https://www.atu.ie/donegal"],_ie:true},{name:"St Angela's College Sligo",country:"Ireland","state-province":"Sligo",web_pages:["https://www.stangelas.nuigalway.ie"],_ie:true},{name:"Church of Ireland Theological Institute",country:"Ireland","state-province":"Dublin",web_pages:["https://www.citi.ie"],_ie:true}];
+let aC=CURRENCIES[0];
+function conv(u){return Math.round(u*aC.r);}
+function fm(u){return aC.sym+" "+conv(u).toLocaleString();}
+function buildCurrGrid(){document.getElementById("curr-grid").innerHTML=CURRENCIES.map(c=>`<div class="curr-opt${c.code===aC.code?" active":""}" onclick="selCurr('${c.code}')"><span class="cs">${c.sym} ${c.code}</span><span class="cn">${c.name}</span></div>`).join("");}
+function selCurr(code){aC=CURRENCIES.find(c=>c.code===code);document.getElementById("curr-btn").textContent=aC.sym+" "+aC.code;buildCurrGrid();document.getElementById("curr-bg").classList.remove("open");if(curScreen==="detail"&&selU)openDetail(selU._id);else paint();}
+function toggleCurr(){buildCurrGrid();document.getElementById("curr-bg").classList.toggle("open");}
+function closeCurr(e){if(e.target===document.getElementById("curr-bg"))document.getElementById("curr-bg").classList.remove("open");}
+function getCourses(u){const cm=UNI_COURSES[u.country];if(cm)return cm[u.name]||cm["default"]||UNI_COURSES["default"];return UNI_COURSES["default"];}
+function getFees(c){return BASE_USD[c]||BASE_USD["default"];}
+function ini(n){const w=n.replace(/[()[\]]/g,"").split(" ").filter(x=>x.length>1);return((w[0]?.[0]||"")+(w[1]?.[0]||w[0]?.[1]||"")).toUpperCase();}
+let allU=[],filt=[],shown=50,selU=null,verified=false,pm="card",st=null,actChip="",actCourse="",curScreen="list";
+function buildCourseTags(){const w=document.getElementById("course-tags");w.innerHTML='<span class="ctag active" data-id="">All courses</span>'+COURSE_CATS.map(c=>`<span class="ctag" data-id="${c.id}">${c.label}</span>`).join("");w.querySelectorAll(".ctag").forEach(t=>t.addEventListener("click",()=>{w.querySelectorAll(".ctag").forEach(x=>x.classList.remove("active"));t.classList.add("active");actCourse=t.dataset.id;doFilter();}));}
+function courseMatch(u){if(!actCourse)return true;const cat=COURSE_CATS.find(c=>c.id===actCourse);if(!cat)return true;return cat.kw.some(kw=>getCourses(u).join(" ").toLowerCase().includes(kw));}
+async function loadData(){try{const r=await fetch("https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json");if(!r.ok)throw 0;let d=await r.json();d=d.filter(u=>u.country!=="Ireland");allU=[...IE_UNIS,...d].map((u,i)=>({...u,_id:i}));buildRegions("");doFilter();}catch(e){allU=IE_UNIS.map((u,i)=>({...u,_id:i}));buildRegions("");doFilter();}}
+function buildRegions(country){const rs=[...new Set(allU.filter(u=>!country||u.country===country).map(u=>u["state-province"]).filter(Boolean))].sort();document.getElementById("region-sel").innerHTML='<option value="">All regions</option>'+rs.map(r=>`<option value="${r}">${r}</option>`).join("");}
+function doFilter(){const q=document.getElementById("search-input").value.trim().toLowerCase(),reg=document.getElementById("region-sel").value;filt=allU.filter(u=>{if(actChip&&u.country!==actChip)return false;if(reg&&u["state-province"]!==reg)return false;if(!courseMatch(u))return false;if(q){const cs=getCourses(u).join(" ").toLowerCase();if(!u.name.toLowerCase().includes(q)&&!(u["state-province"]||"").toLowerCase().includes(q)&&!(u.country||"").toLowerCase().includes(q)&&!cs.includes(q))return false;}return true;});filt.sort((a,b)=>(b._ie?1:0)-(a._ie?1:0));shown=50;paint();}
+function paint(){const ul=document.getElementById("uni-list"),rb=document.getElementById("results-bar");if(!filt.length){ul.innerHTML='<div class="empty-msg">No universities found.</div>';rb.textContent="0 results";return;}rb.textContent=filt.length.toLocaleString()+" universities"+(filt.length<allU.length?" · filtered":"")+" · "+aC.code;const sl=filt.slice(0,shown);ul.innerHTML=sl.map(u=>{const f=getFees(u.country),tot=conv(f.t+f.h+f.l),cs=getCourses(u).slice(0,3).join(" · "),ie=u._ie;return`<div class="uni-card" onclick="openDetail(${u._id})"><div class="uni-av${ie?" ie":""}">${ini(u.name)}</div><div class="uni-info"><div class="uni-name">${u.name}</div><div class="uni-sub">${[u["state-province"],u.country].filter(Boolean).join(", ")} · ${aC.sym} ${tot.toLocaleString()}/yr</div><div class="uni-courses">${cs}</div></div><span class="arr">›</span></div>`;}).join("");if(filt.length>shown)ul.innerHTML+=`<div class="more-btn-wrap"><button class="more-btn" onclick="showMore()">Load more (${(filt.length-shown).toLocaleString()} remaining)</button></div>`;}
+function showMore(){shown+=50;paint();}
+function openDetail(id){selU=allU.find(u=>u._id===id);const u=selU,f=getFees(u.country),tot=f.t+f.h+f.l,web=(u.web_pages||[])[0]||"",ie=u._ie,courses=getCourses(u),notUSD=aC.code!=="USD";document.getElementById("det-content").innerHTML=`<div class="det-head"><div class="det-av${ie?" ie":""}">${ini(u.name)}</div><div><div class="det-name">${u.name}</div><div class="det-loc">${u["state-province"]||""}</div><div class="det-ctry">${ie?"IE · ":""}${u.country}</div></div></div><div class="sec"><div class="sec-title">Annual fees · ${aC.code}${notUSD?" (approx.)":""}</div><div class="fee-row"><span>Tuition</span><span>${fm(f.t)}</span></div><div class="fee-row"><span>Housing</span><span>${fm(f.h)}</span></div><div class="fee-row"><span>Student levy</span><span>${fm(f.l)}</span></div><div class="fee-total"><span>Total / year</span><span>${fm(tot)}</span></div>${notUSD?`<div class="curr-note">Converted from USD · approximate market rates</div>`:""}</div><div class="sec"><div class="sec-title">Courses offered</div><div class="courses-grid">${courses.map(c=>`<span class="course-pill">${c}</span>`).join("")}</div></div>${web?`<div class="sec"><div class="sec-title">Official website</div><a class="web-link" href="${web}" target="_blank">${web}</a></div>`:""}<button class="pay-btn" onclick="openPay()">Pay tuition fee &#8594;</button>`;goScreen("detail");document.getElementById("tb-title").textContent=ini(u.name);document.getElementById("tb-badge").style.display="none";}
+function openPay(){verified=false;const u=selU,f=getFees(u.country),tot=f.t+f.h+f.l,short=u.name.split(" ").slice(0,4).join(" ")+(u.name.split(" ").length>4?"...":"");document.getElementById("pay-content").innerHTML=`<div class="amt-box"><div class="amt-big">${fm(tot)}</div>${aC.code!=="USD"?`<div class="amt-orig">&#8776; $${tot.toLocaleString()} USD</div>`:""}<div class="amt-sub">${aC.code} · ${short}</div></div><div class="fg"><label class="fl">Student number</label><div class="vrow"><input class="fi" id="stu-id" placeholder="e.g. 20240001"/><button class="vbtn" onclick="doVerify()">Verify</button></div><div id="vstat"></div></div><div class="fg"><label class="fl">Full name</label><input class="fi" id="fname" placeholder="As on student record"/></div><div class="fg"><label class="fl">Email</label><input class="fi" id="femail" placeholder="For receipt" type="email"/></div><div class="fg"><label class="fl">Payment method</label><div class="ptypes"><div class="pt active" onclick="setPm('card',this)">Card</div><div class="pt" onclick="setPm('upi',this)">UPI</div><div class="pt" onclick="setPm('bank',this)">Bank</div></div><div id="pm-fields"><div class="crow"><input class="fi" placeholder="Card number" style="flex:2"/><input class="fi" placeholder="MM/YY" style="flex:1"/></div><div class="crow" style="margin-top:7px"><input class="fi" placeholder="CVV" style="flex:1"/><input class="fi" placeholder="Name on card" style="flex:2"/></div></div></div><button class="conf-btn" onclick="doSubmit()">Confirm payment</button>`;goScreen("pay");document.getElementById("tb-title").textContent="Pay fees";}
+function setPm(t,el){pm=t;document.querySelectorAll(".pt").forEach(e=>e.classList.remove("active"));el.classList.add("active");const pf=document.getElementById("pm-fields");if(t==="card")pf.innerHTML=`<div class="crow"><input class="fi" placeholder="Card number" style="flex:2"/><input class="fi" placeholder="MM/YY" style="flex:1"/></div><div class="crow" style="margin-top:7px"><input class="fi" placeholder="CVV" style="flex:1"/><input class="fi" placeholder="Name on card" style="flex:2"/></div>`;else if(t==="upi")pf.innerHTML=`<input class="fi" placeholder="UPI ID (e.g. name@upi)"/>`;else pf.innerHTML=`<input class="fi" placeholder="IBAN / Account number" style="margin-bottom:7px"/><input class="fi" placeholder="SWIFT / IFSC / Routing code"/>`;}
+function doVerify(){const n=document.getElementById("stu-id").value.trim(),vs=document.getElementById("vstat");if(!n){vs.innerHTML='<span style="font-size:10px;color:#A32D2D">Enter student number</span>';return;}vs.innerHTML='<span style="font-size:10px;color:var(--color-text-secondary)">Verifying with university...</span>';setTimeout(()=>{verified=true;vs.innerHTML='<span class="vok">&#10003; Verified &#8212; '+selU.name.split(" ").slice(0,4).join(" ")+'</span>';},1500);}
+function doSubmit(){if(!verified){alert("Please verify your student number first.");return;}const name=document.getElementById("fname").value.trim();if(!name){alert("Please enter your full name.");return;}const u=selU,f=getFees(u.country),tot=f.t+f.h+f.l,txn="TXN"+Math.floor(Math.random()*9000000+1000000);document.getElementById("suc-content").innerHTML=`<div class="suc-icon">&#10003;</div><div class="suc-title">Payment successful!</div><div class="suc-sub">${u.name} has received your tuition. A receipt has been sent to your email.</div><div class="txn-box"><div class="tr"><span>University</span><span style="max-width:55%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.name.split(" ").slice(0,3).join(" ")}...</span></div><div class="tr"><span>Amount</span><span>${fm(tot)} (${aC.code})</span></div><div class="tr"><span>Method</span><span>${{card:"Credit/Debit Card",upi:"UPI",bank:"Bank Transfer"}[pm]}</span></div><div class="tr"><span>Transaction ID</span><span>${txn}</span></div><div class="tr"><span>Status</span><span style="color:#3B6D11">Confirmed &#10003;</span></div></div><button class="home-btn" onclick="goHome()">Back to home</button>`;goScreen("success");document.getElementById("tb-title").textContent="UniPay";}
+function goScreen(name){curScreen=name;document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById("screen-"+name).classList.add("active");const bb=document.getElementById("back-btn");if(name==="list"){bb.style.display="none";}else{bb.style.display="flex";bb.onclick=()=>{if(name==="pay")openDetail(selU._id);else if(name==="detail"){goScreen("list");document.getElementById("tb-title").textContent="UniPay";document.getElementById("tb-badge").style.display="";}else goHome();};}}
+function goHome(){selU=null;verified=false;goScreen("list");document.getElementById("tb-title").textContent="UniPay";document.getElementById("tb-badge").style.display="";}
+document.getElementById("chips-wrap").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");actChip=c.dataset.c;buildRegions(actChip);document.getElementById("region-sel").value="";doFilter();});
+document.getElementById("search-input").addEventListener("input",()=>{clearTimeout(st);st=setTimeout(doFilter,280);});
+document.getElementById("region-sel").addEventListener("change",doFilter);
+buildCourseTags();loadData();
+</script>
+</body>
+</html>
